@@ -2,7 +2,6 @@ import datetime
 import json
 import logging
 import os
-import re
 import sys
 from typing import List, Optional, Tuple, Dict, Any
 
@@ -10,7 +9,7 @@ import pytz
 import requests
 from dateutil import parser
 from github import Github
-from github.GithubException import *
+from github.GithubException import BadCredentialsException, GithubException
 from gorse import Gorse, GorseException
 from sqlalchemy import Column, String, Integer, DateTime, JSON, Text
 from sqlalchemy.dialects.mysql import LONGTEXT
@@ -367,7 +366,7 @@ def update_user(
             if item is not None:
                 gorse_client.insert_item(item)
                 item_count += 1
-        except Exception as e:
+        except Exception:
             logger.exception("failed to get repo info")
         pull_count += 1
     logger.info(

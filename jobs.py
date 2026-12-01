@@ -3,12 +3,12 @@ import os
 
 from celery import Celery
 from github import Github
-from github.GithubException import *
+from github.GithubException import BadCredentialsException
 from gorse import Gorse
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from utils import *
+from utils import User, get_logger, get_repo_info, update_user
 
 # Setup logger
 logger = get_logger("jobs")
@@ -47,7 +47,7 @@ def pull(token: str):
                 extra={"tags": {"login": user.login, "exception": str(e)}},
             )
         session.commit()
-    except Exception as e:
+    except Exception:
         logger.exception("failed to update user labels and feedback")
 
 
