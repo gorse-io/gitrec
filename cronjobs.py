@@ -6,12 +6,12 @@ import click
 import requests
 from bs4 import BeautifulSoup
 from github import Github
-from github.GithubException import *
+from github.GithubException import BadCredentialsException
 from gorse import Gorse
 from sqlalchemy import create_engine, or_
 from sqlalchemy.orm import sessionmaker
 
-from utils import *
+from utils import KvCache, User, get_logger, get_repo_info, update_user
 
 # Setup logger
 logger = get_logger("cronjobs")
@@ -109,7 +109,7 @@ def cleanup_expired_cache():
 def insert_trending_entry():
     try:
         insert_trending()
-    except Exception as e:
+    except Exception:
         logger.exception("failed to insert trending repositories")
 
 
@@ -120,7 +120,7 @@ def update_users():
     session = Session()
     for user in session.query(User).filter(
         or_(
-            User.pulled_at == None,
+            User.pulled_at.is_(None),
             User.pulled_at < datetime.datetime.utcnow() - datetime.timedelta(days=1),
         )
     ):
@@ -141,7 +141,7 @@ def update_users():
 def insert_users_entry():
     try:
         update_users()
-    except:
+    except BaseException:
         logger.exception("failed to update user labels and feedback")
 
 

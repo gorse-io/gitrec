@@ -68,7 +68,7 @@ function initialize() {
             loaded = true;
             itemId = splits[0] + ':' + splits[1];
             // mark read
-            if (splits.length == 2) {
+            if (splits.length === 2) {
                 chrome.runtime.sendMessage({ read: itemId }, () => { });
             }
             // get neighbors
@@ -136,7 +136,7 @@ async function renderSimilarDiv(result) {
     } else if (result.repos.length > 0) {
         for (const repo of result.repos) {
             if (repo.full_name) {
-                if (repo.item_id != repo.full_name.replace('/', ':').toLowerCase()) {
+                if (repo.item_id !== repo.full_name.replace('/', ':').toLowerCase()) {
                     // The repository has been renamed.
                     chrome.runtime.sendMessage({ delete: repo.item_id }, () => { });
                 } else if (count < 3) {
@@ -154,7 +154,7 @@ async function renderSimilarDiv(result) {
     </span>
 </div>`
                 }
-            } else if (repo.message == 'Not Found') {
+            } else if (repo.message === 'Not Found') {
                 // The repository has been removed.
                 chrome.runtime.sendMessage({ delete: repo.item_id }, () => { });
             }
@@ -247,7 +247,7 @@ async function showRecommend(result) {
     } else if (result.repos.length > 0) {
         for (const [i, repo] of result.repos.entries()) {
             template += `
-<div class="py-2 my-2${i == result.repos.length - 1 ? '' : ' border-bottom color-border-muted'}">
+<div class="py-2 my-2${i === result.repos.length - 1 ? '' : ' border-bottom color-border-muted'}">
     <a class="f6 text-bold Link--primary d-flex no-underline wb-break-all d-inline-block" href="/${escapeHTML(repo.full_name)}">${escapeHTML(repo.full_name)}</a>
     <p class="f6 color-fg-muted mb-2" itemprop="description">${escapeHTML(repo.description)}</p>
     ${renderLanguageSpan(repo.language)}

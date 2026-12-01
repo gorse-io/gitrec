@@ -9,6 +9,20 @@ on:
       - master
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Lint Python with Ruff
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          version: 0.14.10
+          args: check --extend-exclude=protocol_pb2.*
+      - uses: biomejs/setup-biome@v2
+        with:
+          version: 2.6.9
+      - name: Lint JavaScript with Biome
+        run: git ls-files -z -- '*.js' '*.mjs' '*.cjs' ':!extension/jquery-*.min.js' | xargs -0 biome lint
 
   build:
     name: Build Test

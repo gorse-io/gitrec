@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from requests.exceptions import ConnectionError
 from typing import Optional
@@ -6,18 +7,20 @@ from typing import Optional
 import click
 import MySQLdb
 from pickledb import PickleDB
+from github import Github
 from github.GithubException import GithubException, RateLimitExceededException, UnknownObjectException
 from google.protobuf import message, timestamp_pb2
-from gorse import GorseException
+from gorse import Gorse, GorseException
 from dotenv import load_dotenv
 from openai import BadRequestError, InternalServerError, OpenAI
 from tqdm import tqdm
 
-# Load dot file
+import protocol_pb2
+
+# utils initializes its client from the environment at import time.
 load_dotenv()
 
-import protocol_pb2
-from utils import *
+from utils import MAX_COMMENT_LENGTH, embedding, get_repo_info, isai, tldr  # noqa: E402
 
 
 # Create Gorse client
@@ -136,7 +139,7 @@ def upgrade_items():
     while True:
         items, cursor = gorse_client.get_items(1000, cursor)
         for item in items:
-            if type(item["Labels"]) == list:
+            if type(item["Labels"]) is list:
                 # Fetch repo
                 try:
                     repo = github_client.get_repo(

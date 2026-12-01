@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener(
 
 var url = '';
 chrome.webNavigation.onHistoryStateUpdated.addListener(function (details) {
-    if (details.url != url) {
+    if (details.url !== url) {
         url = details.url;
         chrome.scripting.executeScript({
             target: { tabId: details.tabId },

@@ -6,7 +6,7 @@ import random
 import requests
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Optional
 from urllib.parse import urlparse
 
@@ -17,7 +17,7 @@ import mistune
 from asciidoc3.asciidoc3api import AsciiDoc3API
 from bs4 import BeautifulSoup
 from docutils.core import publish_parts
-from flask import Flask, Response, session, redirect, request, flash, make_response
+from flask import Flask, Response, session, request, flash, make_response
 from flask_cors import CORS
 from flask_dance.consumer import oauth_authorized
 from flask_dance.consumer.storage.sqla import OAuthConsumerMixin, SQLAlchemyStorage
@@ -750,7 +750,7 @@ def extension_recommend_latency(user_id: str):
             )
         except gorse.GorseException as e:
             return Response(e.message, status=e.status_code)
-    except gorse.GorseException as e:
+    except gorse.GorseException:
         # If the user isn't in Gorse.
         try:
             repo_names = json.loads(request.data)
