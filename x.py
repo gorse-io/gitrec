@@ -20,7 +20,7 @@ import protocol_pb2
 # utils initializes its client from the environment at import time.
 load_dotenv()
 
-from utils import MAX_COMMENT_LENGTH, embedding, get_repo_info, isai, tldr  # noqa: E402
+from utils import MAX_COMMENT_LENGTH, embedding, get_item_labels, get_repo_info, isai, tldr  # noqa: E402
 
 
 # Create Gorse client
@@ -211,10 +211,7 @@ def upgrade_items():
                 gorse_client.update_item(
                     item["ItemId"],
                     categories=language,
-                    labels={
-                        "embedding": description_embedding,
-                        "topics": repo.get_topics(),
-                    },
+                    labels=get_item_labels(repo, description_embedding),
                     timestamp=repo.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     comment=repo.description,
                 )
