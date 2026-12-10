@@ -296,6 +296,15 @@ def isai(text: str) -> bool:
     return resp.choices[0].message.parsed.is_ai_related
 
 
+def get_item_labels(repo, description_embedding: list) -> Dict:
+    return {
+        "embedding": description_embedding,
+        "topics": repo.get_topics(),
+        "stars": repo.stargazers_count,
+        "forks": repo.forks_count,
+    }
+
+
 def get_repo_info(github_client: Github, full_name: str) -> Optional[Dict]:
     """
     Get GitHub repository information.
@@ -326,10 +335,7 @@ def get_repo_info(github_client: Github, full_name: str) -> Optional[Dict]:
     item = {
         "ItemId": full_name.replace("/", ":").lower(),
         "Timestamp": str(repo.updated_at),
-        "Labels": {
-            "embedding": description_embedding,
-            "topics": repo.get_topics(),
-        },
+        "Labels": get_item_labels(repo, description_embedding),
         "Categories": categories,
         "Comment": repo.description,
     }
