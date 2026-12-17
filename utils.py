@@ -5,9 +5,7 @@ import os
 import sys
 from typing import List, Optional, Tuple, Dict, Any
 
-import pytz
 import requests
-from dateutil import parser
 from github import Github
 from github.GithubException import BadCredentialsException, GithubException
 from gorse import Gorse, GorseException
@@ -169,8 +167,8 @@ class GraphQLGitHub:
             cursor = starred_repositories["pageInfo"]["endCursor"]
             has_next_page = starred_repositories["pageInfo"]["hasNextPage"]
             if len(stars) > 0 and pulled_at is not None:
-                star_at = parser.parse(stars[-1][1])
-                utc_pulled_at = pytz.UTC.localize(pulled_at)
+                star_at = datetime.datetime.fromisoformat(stars[-1][1])
+                utc_pulled_at = pulled_at.replace(tzinfo=datetime.UTC)
                 if star_at < utc_pulled_at:
                     break
         return stars
