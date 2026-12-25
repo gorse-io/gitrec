@@ -358,9 +358,10 @@ def update_user(
         item_id = feedback["ItemId"]
 
         try:
-            # Skip indexed repositories.
-            item = gorse_client.get_item(item_id)
-            continue
+            # Refresh indexed repositories that lack a star count.
+            labels = gorse_client.get_item(item_id).get("Labels")
+            if isinstance(labels, dict) and labels.get("stars") is not None:
+                continue
         except GorseException:
             pass
 
